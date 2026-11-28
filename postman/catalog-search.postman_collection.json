@@ -1,0 +1,157 @@
+{
+  "info": {
+    "_postman_id": "6b1f3c0e-4a52-4d7e-9a61-2f0c8b5e7a10",
+    "name": "Catalog Search - Baseline",
+    "description": "Search benchmark for GET /api/products/search.\n\nRun with 5 iterations (5 requests x 5 iterations = 25 requests):\n- Postman Runner: set Iterations = 5\n- Newman: newman run postman/catalog-search.postman_collection.json -n 5\n\nEvery request checks HTTP 200, a < 100ms latency SLA, and the JSON contract (query, page, size, count, elapsedMs, items[]).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080", "type": "string" },
+    { "key": "pageSize", "value": "20", "type": "string" },
+    { "key": "latencySlaMs", "value": "100", "type": "string" }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const slaMs = Number(pm.collectionVariables.get('latencySlaMs'));",
+          "",
+          "pm.test('HTTP 200', function () {",
+          "    pm.response.to.have.status(200);",
+          "});",
+          "",
+          "pm.test('Latency under ' + slaMs + 'ms SLA', function () {",
+          "    pm.expect(pm.response.responseTime).to.be.below(slaMs);",
+          "});",
+          "",
+          "pm.test('JSON contract fields present', function () {",
+          "    const body = pm.response.json();",
+          "    pm.expect(body).to.have.property('query').that.is.a('string');",
+          "    pm.expect(body).to.have.property('page').that.is.a('number');",
+          "    pm.expect(body).to.have.property('size').that.is.a('number');",
+          "    pm.expect(body).to.have.property('count').that.is.a('number');",
+          "    pm.expect(body).to.have.property('elapsedMs').that.is.a('number');",
+          "    pm.expect(body).to.have.property('items').that.is.an('array');",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Search - AeroPulse",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Top result is an AeroPulse brand product', function () {",
+              "    const items = pm.response.json().items;",
+              "    pm.expect(items.length).to.be.above(0);",
+              "    pm.expect(items[0].brand).to.eql('AeroPulse');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/search?q=AeroPulse&page=0&size={{pageSize}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "products", "search"],
+          "query": [
+            { "key": "q", "value": "AeroPulse" },
+            { "key": "page", "value": "0" },
+            { "key": "size", "value": "{{pageSize}}" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Search - running shoe",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns at least one result', function () {",
+              "    pm.expect(pm.response.json().items.length).to.be.above(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/search?q=running%20shoe&page=0&size={{pageSize}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "products", "search"],
+          "query": [
+            { "key": "q", "value": "running%20shoe" },
+            { "key": "page", "value": "0" },
+            { "key": "size", "value": "{{pageSize}}" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Search - wireless headphone",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/search?q=wireless%20headphone&page=0&size={{pageSize}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "products", "search"],
+          "query": [
+            { "key": "q", "value": "wireless%20headphone" },
+            { "key": "page", "value": "0" },
+            { "key": "size", "value": "{{pageSize}}" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Search - ergonomic chair",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/search?q=ergonomic%20chair&page=0&size={{pageSize}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "products", "search"],
+          "query": [
+            { "key": "q", "value": "ergonomic%20chair" },
+            { "key": "page", "value": "0" },
+            { "key": "size", "value": "{{pageSize}}" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Search - stainless bottle",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/search?q=stainless%20bottle&page=0&size={{pageSize}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "products", "search"],
+          "query": [
+            { "key": "q", "value": "stainless%20bottle" },
+            { "key": "page", "value": "0" },
+            { "key": "size", "value": "{{pageSize}}" }
+          ]
+        }
+      }
+    }
+  ]
+}
